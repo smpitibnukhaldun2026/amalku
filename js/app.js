@@ -47,7 +47,7 @@ function kerangkaMenu(h) {
   const kunci = [polos, guru, b && b.nama, b && b.pembinaSaja, b && b.admin].join('|');
   if (kunci !== menuKini) {
     menuKini = kunci;
-    $('#app').innerHTML = polos ? '<main id="isi" class="sempit"></main>' : `${guru ? `<aside class="samping"><div class="merek">${logo}<div><b>Amalku</b><small>SMPIT Ibnu Khaldun</small></div></div><nav>${m.filter((x) => x[0] !== 'admin' && x[0] !== 'profil').map(([u, n, i]) => `<a href="#/${u}">${ik(i)}${n}</a>`).join('')}${b.admin ? `<small>Admin</small>${MENU_ADMIN.map(([u, n, i]) => `<a href="#/admin/${u}">${ik(i)}${n}</a>`).join('')}` : ''}</nav><div class="bawah"><a href="#/profil">${ik('orang')}${esc(b.nama)}</a><button data-a="keluar">${ik('keluar')}Keluar</button></div></aside>` : ''}
+    $('#app').innerHTML = polos ? '<main id="isi" class="sempit"></main>' : `${guru ? `<aside class="samping"><div class="merek">${logo}<div><b>Amalku</b><small>SMPIT Ibnu Khaldun</small></div></div><nav>${m.filter((x) => x[0] !== 'admin' && x[0] !== 'profil').map(([u, n, i]) => `<a href="#/${u}">${ik(i)}<span>${n}</span></a>`).join('')}${b.admin ? `<small>Admin</small>${MENU_ADMIN.map(([u, n, i]) => `<a href="#/admin/${u}">${ik(i)}<span>${n}</span></a>`).join('')}` : ''}</nav><div class="bawah"><a href="#/profil">${ik('orang')}<span>${esc(b.nama)}</span></a><button data-a="keluar">${ik('keluar')}<span>Keluar</span></button></div></aside>` : ''}
     <div class="utama"><header id="kepala"></header><main id="isi"></main></div><nav class="navbawah" aria-label="Menu utama">${m.map(([u, n, i]) => `<a href="#/${u}" class="${u === 'isi' ? 'fab' : ''}">${u === 'isi' ? `<span>${ik(i)}</span>` : ik(i)}${n}</a>`).join('')}</nav>`;
   }
   if (polos) return;

@@ -211,7 +211,7 @@ Halaman.profil = {
     ${sis ? `<div class="grid3"><div><b>${d.terisiBulan}</b><small>Terisi bulan ini</small></div><div><b class="jingga">${d.streak} hari</b><small>Streak</small></div><div><b>${esc(b.kelompok || '–')}</b><small>Kelompok BPI</small></div></div>` : `<div class="chips">${b.tugas.map((t) => chip(t.label)).join('')}</div>`}</section>
     <section class="kartu">${sis || b.lokal ? `<a class="baris" href="#/ganti-sandi">${ikonKotak('gembok')}<b class="isi">Ganti sandi</b>${ik('kanan')}</a><hr>` : ''}<button class="baris" data-a="tema" role="switch" aria-checked="${gelap}">${ikonKotak('tema')}<span class="isi"><b>Tema</b><small>${gelap ? 'Gelap' : 'Terang'}</small></span><span class="sakelar ${gelap ? 'ya' : ''}"></span></button></section>
     ${tombolPasang()}
-    <button class="btn garis blok teks-bahaya" data-a="keluar">${ik('keluar')}Keluar</button><p class="redup pusat">Amalku versi 1.5.2</p>`;
+    <button class="btn garis blok teks-bahaya" data-a="keluar">${ik('keluar')}Keluar</button><p class="redup pusat">Amalku versi 1.5.3</p>`;
   },
   aksi: { tema() { const t = document.documentElement.dataset.tema === 'gelap' ? 'terang' : 'gelap'; document.documentElement.dataset.tema = t; try { localStorage.setItem('amalku.tema', t); } catch (e) { /* abaikan */ } Router.segarkan(); } }
 };

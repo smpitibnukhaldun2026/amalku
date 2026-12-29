@@ -108,5 +108,5 @@ async function pasangAplikasi() {
   const langkah = apel ? ['Buka halaman ini di <b>Safari</b>.', 'Ketuk tombol <b>Bagikan</b> (kotak dengan panah ke atas).', 'Pilih <b>Tambah ke Layar Utama</b>, lalu <b>Tambah</b>.']
     : /Android/.test(ua) ? ['Buka halaman ini di <b>Chrome</b>.', 'Ketuk menu <b>titik tiga</b> di kanan atas.', 'Pilih <b>Instal aplikasi</b> atau <b>Tambahkan ke layar utama</b>.']
       : ['Buka halaman ini di <b>Chrome</b> atau <b>Edge</b>.', 'Klik ikon <b>pasang</b> di ujung kanan kolom alamat, atau buka menu peramban.', 'Pilih <b>Instal Amalku</b>.'];
-  await dialog({ judul: 'Pasang Amalku', isi: `<ol class="langkah">${langkah.map((x) => `<li>${x}</li>`).join('')}</ol><p class="redup">Bila pilihannya tidak ada, Amalku mungkin sudah terpasang di perangkat ini.</p>`, ya: 'Mengerti', tanpaBatal: true });
+  await dialog({ judul: 'Pasang Amalku', isi: `<ol class="urutan">${langkah.map((x) => `<li>${x}</li>`).join('')}</ol><p class="redup">Bila pilihannya tidak ada, Amalku mungkin sudah terpasang di perangkat ini.</p>`, ya: 'Mengerti', tanpaBatal: true });
 }
