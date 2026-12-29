@@ -79,3 +79,4 @@ input[type=checkbox] { appearance: none; width: 28px; height: 28px; border-radiu
   .kolom2 { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; } .lengket { position: sticky; top: 20px; max-height: calc(100vh - 40px); overflow: auto; } .saring > * { flex: 0 1 auto !important; min-width: 160px; } .toast { bottom: 32px; }
 }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+.langkah { margin: 0; padding-left: 22px; display: grid; gap: 8px; } .tautan { display: inline-block; padding: 10px 14px; color: var(--u); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }

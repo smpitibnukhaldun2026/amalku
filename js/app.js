@@ -86,6 +86,7 @@ document.addEventListener('click', (e) => {
   const el = e.target.closest('[data-a]'); if (!el || el.disabled) return;
   const a = el.dataset.a, h = Halaman[Router.id];
   if (a === 'keluar') return void keluar();
+  if (a === 'pasang') return void pasangAplikasi();
   if (a === 'ulang') return void Router.tampil();
   if (h.aksi && h.aksi[a]) h.aksi[a].call(h, el.dataset.v, Router.q, el);
 });

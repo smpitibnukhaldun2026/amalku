@@ -162,15 +162,16 @@ const logo = `<span class="logo">${ik('bintang')}</span>`;
 Halaman.masuk = {
   publik: true, muat: () => [],
   gambar(q) {
-    const darurat = q[0] === 'darurat', pembina = q[0] === 'pembina', guru = darurat || pembina; let nis = ''; try { nis = localStorage.getItem('amalku.nis') || ''; } catch (e) { /* abaikan */ }
+    const darurat = q[0] === 'darurat', pembina = q[0] === 'pembina', guru = darurat || pembina; let nis = ''; try { nis = localStorage.getItem('amalku.nis') || ''; } catch (e) { /* abaikan */ } if (nis.toLowerCase() === 'darurat') nis = '';
     return `<div class="tengah">${logo}<p class="merek">SMPIT Ibnu Khaldun</p><h1>${darurat ? 'Admin Darurat' : pembina ? 'Masuk Pembina BPI' : 'Selamat datang di Amalku'}</h1><p class="redup">${darurat ? 'Hanya untuk penyiapan awal atau saat SSO bermasalah' : pembina ? 'Untuk pembina dari luar sekolah, dengan akun dari admin' : 'Masuk dengan NIS dan sandi'}</p></div>
     <form class="kartu" data-form="${darurat ? 'darurat' : pembina ? 'pembina' : 'masuk'}"><div class="field"><label for="nis">${guru ? 'Nama pengguna' : 'NIS'}</label><div class="inp">${ik('kartu')}<input id="nis" name="nis" ${guru ? '' : 'inputmode="numeric"'} autocomplete="username" autocapitalize="none" required value="${darurat ? 'darurat' : pembina ? '' : esc(nis)}"></div></div>
     ${kolomSandi('sandi', 'Sandi', 'current-password')}<p class="galat" role="alert"></p><button class="btn blok">Masuk</button>
     ${guru ? '<a class="btn garis blok" href="#/masuk">Kembali</a>' : `<div class="atau">atau</div><button type="button" class="btn garis blok" data-a="sso">${ik('topi')}Masuk dengan akun guru (SSO)</button><a class="btn garis blok" href="#/masuk/pembina">${ik('orang')}Masuk pembina BPI</a>`}</form>
-    ${darurat ? '' : '<p class="redup pusat">Lupa sandi? Hubungi admin sekolah.</p>'}`;
+    ${guru ? '' : tombolPasang()}${darurat ? '' : `<p class="redup pusat">Lupa sandi? Hubungi admin sekolah.${pembina ? '' : '<br><a class="tautan" href="#/masuk/darurat">Masuk admin</a>'}</p>`}`;
   },
   form: {
-    async masuk(d) { const nis = d.nis.trim(); try { localStorage.setItem('amalku.nis', nis); } catch (e) { /* abaikan */ } mulaiSesi(await API.kirim('auth.login', { nis, sandi: d.sandi }, true)); },
+    /* Admin sering mengetik nama pengguna darurat di form utama, jadi langsung diarahkan ke akun admin */
+    async masuk(d) { const nis = d.nis.trim(); if (nis.toLowerCase() === 'darurat') return this.darurat({ nis: 'darurat', sandi: d.sandi }); try { localStorage.setItem('amalku.nis', nis); } catch (e) { /* abaikan */ } mulaiSesi(await API.kirim('auth.login', { nis, sandi: d.sandi }, true)); },
     async pembina(d) { mulaiSesi(await API.kirim('auth.pembina', { pengguna: d.nis.trim(), sandi: d.sandi }, true)); },
     async darurat(d) { mulaiSesi(await API.kirim('auth.darurat', { pengguna: d.nis.trim(), sandi: d.sandi }, true)); }
   },
@@ -209,7 +210,8 @@ Halaman.profil = {
     return `<section class="profil"><div class="baris"><span class="ava besar">${inisial(b.nama)}</span><div class="isi"><h1>${esc(b.nama)}</h1><small>${sis ? `NIS: ${esc(b.id)}` : b.lokal ? `Nama pengguna: ${esc(b.akun)}` : 'SMPIT Ibnu Khaldun'}</small>${sis ? `<small>Kelas ${esc(b.kelas)} · SMPIT Ibnu Khaldun</small>` : ''}</div></div>
     ${sis ? `<div class="grid3"><div><b>${d.terisiBulan}</b><small>Terisi bulan ini</small></div><div><b class="jingga">${d.streak} hari</b><small>Streak</small></div><div><b>${esc(b.kelompok || '–')}</b><small>Kelompok BPI</small></div></div>` : `<div class="chips">${b.tugas.map((t) => chip(t.label)).join('')}</div>`}</section>
     <section class="kartu">${sis || b.lokal ? `<a class="baris" href="#/ganti-sandi">${ikonKotak('gembok')}<b class="isi">Ganti sandi</b>${ik('kanan')}</a><hr>` : ''}<button class="baris" data-a="tema" role="switch" aria-checked="${gelap}">${ikonKotak('tema')}<span class="isi"><b>Tema</b><small>${gelap ? 'Gelap' : 'Terang'}</small></span><span class="sakelar ${gelap ? 'ya' : ''}"></span></button></section>
-    <button class="btn garis blok teks-bahaya" data-a="keluar">${ik('keluar')}Keluar</button><p class="redup pusat">Amalku versi 1.5.1</p>`;
+    ${tombolPasang()}
+    <button class="btn garis blok teks-bahaya" data-a="keluar">${ik('keluar')}Keluar</button><p class="redup pusat">Amalku versi 1.5.2</p>`;
   },
   aksi: { tema() { const t = document.documentElement.dataset.tema === 'gelap' ? 'terang' : 'gelap'; document.documentElement.dataset.tema = t; try { localStorage.setItem('amalku.tema', t); } catch (e) { /* abaikan */ } Router.segarkan(); } }
 };

@@ -94,3 +94,19 @@ function nilaiSandi(s, nis) {
   return { syarat, skor, kata: ['–', 'Lemah', 'Kurang', 'Kuat', 'Sangat kuat'][skor], lolos: skor >= 3 };
 }
 const kolomSandi = (id, label, auto) => `<div class="field"><label for="${id}">${label}</label><div class="inp">${ik('gembok')}<input id="${id}" name="${id}" type="password" autocomplete="${auto}" required><button type="button" class="mata" data-mata aria-label="Tampilkan sandi">${ik('mata')}</button></div></div>`;
+
+/* ---------- Pasang ke layar utama ---------- */
+let tawaranPasang = null;
+const terpasang = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+const tombolPasang = () => (terpasang() ? '' : `<button type="button" class="btn garis blok" data-a="pasang">${ik('unduh')}Pasang aplikasi</button>`);
+window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); tawaranPasang = e; });
+window.addEventListener('appinstalled', () => { tawaranPasang = null; document.querySelectorAll('[data-a="pasang"]').forEach((b) => b.remove()); toast('Amalku sudah terpasang'); });
+/* Chrome, Edge, dan Android memakai jendela bawaan. iPhone dan peramban lain tidak menyediakannya, jadi diberi langkahnya. */
+async function pasangAplikasi() {
+  if (tawaranPasang) { const t = tawaranPasang; tawaranPasang = null; t.prompt(); return; }
+  const ua = navigator.userAgent, apel = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+  const langkah = apel ? ['Buka halaman ini di <b>Safari</b>.', 'Ketuk tombol <b>Bagikan</b> (kotak dengan panah ke atas).', 'Pilih <b>Tambah ke Layar Utama</b>, lalu <b>Tambah</b>.']
+    : /Android/.test(ua) ? ['Buka halaman ini di <b>Chrome</b>.', 'Ketuk menu <b>titik tiga</b> di kanan atas.', 'Pilih <b>Instal aplikasi</b> atau <b>Tambahkan ke layar utama</b>.']
+      : ['Buka halaman ini di <b>Chrome</b> atau <b>Edge</b>.', 'Klik ikon <b>pasang</b> di ujung kanan kolom alamat, atau buka menu peramban.', 'Pilih <b>Instal Amalku</b>.'];
+  await dialog({ judul: 'Pasang Amalku', isi: `<ol class="langkah">${langkah.map((x) => `<li>${x}</li>`).join('')}</ol><p class="redup">Bila pilihannya tidak ada, Amalku mungkin sudah terpasang di perangkat ini.</p>`, ya: 'Mengerti', tanpaBatal: true });
+}
