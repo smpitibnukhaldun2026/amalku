@@ -6,6 +6,7 @@ const Router = {
   boleh(h) { const b = Sesi.boot; if (!h) return false; if (h.publik) return !b; if (!b) return false; if (b.ganti) return h === Halaman['ganti-sandi']; if (h.syarat) return h.syarat(b); return !h.peran || h.peran === b.peran || (h.peran === 'admin' && b.admin); },
   async tampil() {
     let { id, q } = this.baca();
+    if (id === 'isi' && (!q[0] || q[0] === hariIni())) { id = 'beranda'; q = []; history.replaceState(null, '', '#/beranda'); } // isian hari ini ada di Beranda
     if (!Object.prototype.hasOwnProperty.call(Halaman, id) || !this.boleh(Halaman[id])) { id = this.awal(); q = []; history.replaceState(null, '', '#/' + id); }
     const h = Halaman[id], seq = ++this.seq, pindah = id !== this.id || q.join('/') !== this.q.join('/');
     this.id = id; this.q = q;
@@ -24,12 +25,14 @@ const Router = {
     }
     this.gambar(pindah);
     const latar = m.filter(([a, p]) => !kurang.some((k) => k[0] === a) && Data.basi(a, p) && !Simpan.ada()).concat((h.nanti ? h.nanti(q) : []).filter(([a, p]) => Data.lihat(a, p) === undefined || Data.basi(a, p)));
-    latar.forEach(([a, p]) => { const lama = JSON.stringify(Data.lihat(a, p)); Data.ambil(a, p).then((d) => { if (seru() && !Simpan.ada() && JSON.stringify(d) !== lama) this.segarkan(); }, () => { }); });
+    latar.forEach(([a, p]) => { const lama = JSON.stringify(Data.lihat(a, p)); Data.ambil(a, p).then((d) => { if (seru() && !Simpan.ada() && JSON.stringify(d) !== lama) this.segarkan(true); }, () => { }); });
   },
   gambar(baru) { isiLayar(Halaman[this.id].gambar(this.q), baru); },
   /* Gambar ulang dari data di memori: posisi gulir, fokus, dan isian yang sedang diketik tetap */
-  segarkan() {
-    const h = Halaman[this.id];
+  segarkan(latar) {
+    const h = Halaman[this.id], el = document.activeElement;
+    /* Pembaruan dari latar tidak boleh menghapus angka atau jam yang sedang diketik */
+    if (latar && el && el.dataset.f && /^(number|time)$/.test(el.type)) { if (h.status) h.status(); return; }
     if (!h || !h.muat(this.q).every(([a, p]) => Data.lihat(a, p) !== undefined)) return this.tampil();
     if (h.form && document.activeElement && document.activeElement.closest('form[data-form]')) return;
     const f = document.activeElement, pilih = f && (f.dataset.f ? `[data-f="${f.dataset.f}"]` : f.hasAttribute('data-cari') ? '[data-cari]' : f.dataset.a ? `[data-a="${f.dataset.a}"][data-v="${CSS.escape(f.dataset.v || '')}"]` : null), kursor = f && f.type === 'search' ? f.selectionStart : null, y = scrollY;
@@ -48,12 +51,12 @@ function kerangkaMenu(h) {
   if (kunci !== menuKini) {
     menuKini = kunci;
     $('#app').innerHTML = polos ? '<main id="isi" class="sempit"></main>' : `${guru ? `<aside class="samping"><div class="merek">${logo}<div><b>Amalku</b><small>SMPIT Ibnu Khaldun</small></div></div><nav>${m.filter((x) => x[0] !== 'admin' && x[0] !== 'profil').map(([u, n, i]) => `<a href="#/${u}">${ik(i)}<span>${n}</span></a>`).join('')}${b.admin ? `<small>Admin</small>${MENU_ADMIN.map(([u, n, i]) => `<a href="#/admin/${u}">${ik(i)}<span>${n}</span></a>`).join('')}` : ''}</nav><div class="bawah"><a href="#/profil">${ik('orang')}<span>${esc(b.nama)}</span></a><button data-a="keluar">${ik('keluar')}<span>Keluar</span></button></div></aside>` : ''}
-    <div class="utama"><header id="kepala"></header><main id="isi"></main></div><nav class="navbawah" aria-label="Menu utama">${m.map(([u, n, i]) => `<a href="#/${u}" class="${u === 'isi' ? 'fab' : ''}">${u === 'isi' ? `<span>${ik(i)}</span>` : ik(i)}${n}</a>`).join('')}</nav>`;
+    <div class="utama"><header id="kepala"></header><main id="isi"></main></div><nav class="navbawah" aria-label="Menu utama">${m.map(([u, n, i]) => `<a href="#/${u}" class="${u === 'acc' ? 'fab' : ''}">${u === 'acc' ? `<span>${ik(i)}</span>` : ik(i)}${n}</a>`).join('')}</nav>`;
   }
   if (polos) return;
   $('#kepala').innerHTML = h.kepala ? `<a class="bulat" href="${h.kembali || '#/' + Router.awal()}" aria-label="Kembali">${ik('balik')}</a><b>${h.kepala}</b>` : `${logo}<b class="merek">Amalku</b>`;
   $('.utama').classList.toggle('lebar', !!h.lebar); document.body.classList.toggle('ada-kaki', !!h.kakiTetap);
-  const kini = '#/' + (id === 'acc' ? 'beranda' : id === 'ganti-sandi' ? 'profil' : id === 'detail' ? (b.pembinaSaja ? 'guru/kelompok' : 'guru/siswa') : id === 'guru' && tab ? 'guru/' + tab : id), kiniAdm = '#/admin/' + (tab || 'akun');
+  const kini = '#/' + (id === 'isi' ? 'beranda' : id === 'ganti-sandi' ? 'profil' : id === 'detail' ? (b.pembinaSaja ? 'guru/kelompok' : 'guru/siswa') : id === 'guru' && tab ? 'guru/' + tab : id), kiniAdm = '#/admin/' + (tab || 'akun');
   document.querySelectorAll('.navbawah a, .samping a').forEach((a) => { const u = a.getAttribute('href'), on = u === kini || (id === 'admin' && u === kiniAdm); a.classList.toggle('aktif', on); if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
 }
 

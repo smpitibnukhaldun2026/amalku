@@ -1,5 +1,5 @@
 /* sw.js — hanya menyimpan aset tampilan. Data dari server tidak pernah disimpan. Naikkan VERSI setiap rilis. */
-const VERSI = 'amalku-1.5.3', ASET = ['./', 'index.html', 'manifest.json', 'img/ikon.svg', 'css/style.css', 'js/config.js', 'js/api.js', 'js/ui.js', 'js/siswa.js', 'js/guru.js', 'js/admin.js', 'js/app.js'];
+const VERSI = 'amalku-1.6.0', ASET = ['./', 'index.html', 'manifest.json', 'img/ikon.svg', 'css/style.css', 'js/config.js', 'js/api.js', 'js/ui.js', 'js/siswa.js', 'js/guru.js', 'js/admin.js', 'js/app.js'];
 self.addEventListener('install', (e) => e.waitUntil(caches.open(VERSI).then((c) => c.addAll(ASET.map((x) => new Request(x, { cache: 'reload' })))).then(() => self.skipWaiting())));
 self.addEventListener('activate', (e) => e.waitUntil(caches.keys().then((k) => Promise.all(k.filter((x) => x.startsWith('amalku-') && x !== VERSI).map((x) => caches.delete(x)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', (e) => {
